@@ -18,6 +18,34 @@ void Snake::Reset(Vector2 startPosition)
 	ateFood = false;
 }
 
+void Snake::OverrideDirection(Vector2 newDirection)
+{
+	if (newDirection.x == -99)
+	{
+		switch (GetRandomValue(0, 2))
+		{
+			case 0:
+			{
+				newDirection = headVelocity; 
+				break;
+			}
+			case 1:
+			{
+				newDirection.x = headVelocity.y;
+				newDirection.y = headVelocity.x;
+				break;
+			}
+			case 2:
+			{
+				newDirection.x = -headVelocity.y;
+				newDirection.y = -headVelocity.x;
+				break;
+			}
+		}
+	}
+	nextVelocity = newDirection;
+}
+
 void Snake::Update()
 {
 	// Velocity is in cells, so one step = 1.

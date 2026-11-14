@@ -122,14 +122,17 @@ void Update()
 		lines[i].Render();
 	}
 
-	food.Render();
-	snake.Render();
 
 	if(IsKeyDown(KEY_SPACE))
 	{
 		path.CalculatePath(snake.GetHeadPosition(), food.position);
+		auto direction = path.GetDirectionToNextWaypoint();
+		snake.OverrideDirection();
 		path.Render();
 	}
+
+	food.Render();
+	snake.Render();
 
 	DrawText(TextFormat("Score: %i", score), (int)BORDER_X, 0, 20, WHITE);
 

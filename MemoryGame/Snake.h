@@ -19,6 +19,8 @@ public:
 	void Tick(Vector2 foodPosition);
 	bool Occupies(Vector2 cell);
 	void Render();
+	void OverrideDirection(Vector2 newDirection = Vector2{-99,-99});
+
 	const Vector2& GetHeadPosition()
 	{
 		return segments[0].position;
