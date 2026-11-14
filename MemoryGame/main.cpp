@@ -8,6 +8,7 @@
 #include "Segment.h"
 #include "Snake.h"
 #include "Line.h"
+#include "Path.h"
 #include <algorithm>
 #include <random>
 
@@ -24,6 +25,9 @@ Tile* startTile = nullptr;
 Snake snake = Snake();
 Segment food = Segment{ Vector2{0,0}, SQUARE_SIZE_X / 3, RED };
 int score = 0;
+
+Path path;
+
 
 void SpawnFood()
 {
@@ -83,12 +87,6 @@ void Initialization()
 	ResetGame();
 }
 
-void DrawPath()
-{
-	DrawLineV(IndexToScreenPos(snake.GetHeadPosition()), IndexToScreenPos(food.position), BLUE);
-}
-
-
 
 void Update()
 {
@@ -129,7 +127,8 @@ void Update()
 
 	if(IsKeyDown(KEY_SPACE))
 	{
-		DrawPath();
+		path.CalculatePath(snake.GetHeadPosition(), food.position);
+		path.Render();
 	}
 
 	DrawText(TextFormat("Score: %i", score), (int)BORDER_X, 0, 20, WHITE);
