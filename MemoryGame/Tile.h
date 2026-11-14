@@ -5,15 +5,14 @@
 class Tile
 {
 public:
-	Tile(Rectangle position, Color color, Vector2 index, std::function<void(Vector2)> onClick)
-		:position(position), color(color), index(index), OnClick(std::move(onClick))
+	Tile(Rectangle position, Color color, Vector2 index)
+		:position(position), color(color), index(index)
 	{
 	}
 
 	Rectangle position;
 	Color color;
 	Vector2 index;
-	std::function<void(Vector2)> OnClick;
 	std::string text = "";
 
 	void Update();

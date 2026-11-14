@@ -2,14 +2,7 @@
 
 void Tile::Update()
 {
-	if(CheckCollisionPointRec(GetMousePosition(),position)
-		&& IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-	{
-		if (OnClick)
-		{
-			OnClick(index);
-		}
-	}
+
 }
 
 void Tile::Render()
