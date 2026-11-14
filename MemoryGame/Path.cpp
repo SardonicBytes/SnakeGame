@@ -72,6 +72,7 @@ void Path::Render()
 	// Draw a line between each pair of neighbouring waypoints
 	for (int i = 0; i < (int)path.size()-1; i++)
 	{
-		DrawLineV(IndexToScreenPos(path[i]), IndexToScreenPos(path[i + 1]), BLUE);
+		DrawLineEx(IndexToScreenPos(path[i]), IndexToScreenPos(path[i + 1]), 15, BLUE);
+		DrawCircleV(IndexToScreenPos(path[i]),15,BLUE);
 	}
 }

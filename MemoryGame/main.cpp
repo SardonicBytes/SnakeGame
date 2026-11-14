@@ -13,6 +13,10 @@
 #include <random>
 
 
+constexpr int AUTOPLAY_TICKS = 10;
+constexpr int FREQUENCY_OF_AUTOPLAY = 2;
+int autoplayTickRemaining = 0;
+
 constexpr int WINDOW_SIZE_X = 800;
 constexpr int WINDOW_SIZE_Y = 800;
 
@@ -103,12 +107,21 @@ void Update()
 
 		if(frameCounter % moveSpeed == 0)
 		{
+			if (autoplayTickRemaining > 0)
+			{
+				snake.OverrideDirection();
+				autoplayTickRemaining--;
+			}
 			snake.Tick(food.position);
 
 			if (snake.ateFood)
 			{
 				score++;
 				SpawnFood();
+				if(score % FREQUENCY_OF_AUTOPLAY == 0)
+				{
+					autoplayTickRemaining = AUTOPLAY_TICKS;
+				}
 			}
 		}
 	}
@@ -126,8 +139,8 @@ void Update()
 	if(IsKeyDown(KEY_SPACE))
 	{
 		path.CalculatePath(snake.GetHeadPosition(), food.position);
-		auto direction = path.GetDirectionToNextWaypoint();
-		snake.OverrideDirection();
+		//auto direction = path.GetDirectionToNextWaypoint();
+		//snake.OverrideDirection();
 		path.Render();
 	}
 
