@@ -26,6 +26,15 @@ inline Vector2 RandomCell(int margin = 0)
 	};
 }
 
+// Grid cell (column, row) -> pixel position of the centre of that cell
+inline Vector2 IndexToScreenPos(Vector2 index)
+{
+	return Vector2{
+		BORDER_X + (index.x + 0.5f) * SQUARE_SIZE_X,
+		BORDER_Y + (index.y + 0.5f) * SQUARE_SIZE_Y
+	};
+}
+
 inline bool IsInBounds(Vector2 cell)
 {
 	return cell.x >= 0 && cell.x < GRID_SIZE_X

@@ -67,9 +67,9 @@ void CreateGridTiles()
 		for (int r = 0; r < GRID_SIZE_X; r++)
 		{
 			Color color = DARKGRAY;
-			float newX = BORDER_X + r * SQUARE_SIZE_X;
-			float newY = BORDER_Y + c * SQUARE_SIZE_Y;
-			Rectangle rect = Rectangle{ newX,newY,SQUARE_SIZE_X,SQUARE_SIZE_Y };
+			// Rectangles are positioned by their top-left corner, so step back half a cell from the centre
+			Vector2 center = IndexToScreenPos(Vector2{ (float)r,(float)c });
+			Rectangle rect = Rectangle{ center.x - SQUARE_SIZE_X / 2, center.y - SQUARE_SIZE_Y / 2, SQUARE_SIZE_X, SQUARE_SIZE_Y };
 			tiles.push_back(Tile(rect, color, Vector2{ (float)r,(float)c }));
 		}
 	}
@@ -81,6 +81,11 @@ void Initialization()
 	CreateGridTiles();
 	CreateGridLines();
 	ResetGame();
+}
+
+void DrawPath()
+{
+	DrawLineV(IndexToScreenPos(snake.GetHeadPosition()), IndexToScreenPos(food.position), BLUE);
 }
 
 
@@ -121,6 +126,11 @@ void Update()
 
 	food.Render();
 	snake.Render();
+
+	if(IsKeyDown(KEY_SPACE))
+	{
+		DrawPath();
+	}
 
 	DrawText(TextFormat("Score: %i", score), (int)BORDER_X, 0, 20, WHITE);
 

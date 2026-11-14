@@ -19,4 +19,8 @@ public:
 	void Tick(Vector2 foodPosition);
 	bool Occupies(Vector2 cell);
 	void Render();
+	const Vector2& GetHeadPosition()
+	{
+		return segments[0].position;
+	}
 };
