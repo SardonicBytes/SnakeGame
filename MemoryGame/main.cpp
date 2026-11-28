@@ -21,6 +21,7 @@ constexpr int WINDOW_SIZE_X = 800;
 constexpr int WINDOW_SIZE_Y = 800;
 
 int frameCounter = 0;
+bool isPaused = false;
 int moveSpeed = 10;
 
 std::vector<Tile> tiles;
@@ -91,42 +92,10 @@ void Initialization()
 	ResetGame();
 }
 
-
-void Update()
+void Render()
 {
-	frameCounter++;
 
-	if (snake.isDead)
-	{
-		if (IsKeyPressed(KEY_R))
-			ResetGame();
-	}
-	else
-	{
-		snake.Update();
-
-		if(frameCounter % moveSpeed == 0)
-		{
-			if (autoplayTickRemaining > 0)
-			{
-				snake.OverrideDirection();
-				autoplayTickRemaining--;
-			}
-			snake.Tick(food.position);
-
-			if (snake.ateFood)
-			{
-				score++;
-				SpawnFood();
-				if(score % FREQUENCY_OF_AUTOPLAY == 0)
-				{
-					autoplayTickRemaining = AUTOPLAY_TICKS;
-				}
-			}
-		}
-	}
-
-	for(int i = 0; i < tiles.size(); i++)
+	for (int i = 0; i < tiles.size(); i++)
 	{
 		tiles[i].Render();
 	}
@@ -136,9 +105,9 @@ void Update()
 	}
 
 
-	if(IsKeyDown(KEY_SPACE))
+	if (IsKeyDown(KEY_C))
 	{
-		path.CalculatePath(snake.GetHeadPosition(), food.position);
+		//path.CalculatePath(snake.GetHeadPosition(), food.position);
 		//auto direction = path.GetDirectionToNextWaypoint();
 		//snake.OverrideDirection();
 		path.Render();
@@ -149,6 +118,14 @@ void Update()
 
 	DrawText(TextFormat("Score: %i", score), (int)BORDER_X, 0, 20, WHITE);
 
+	if (isPaused && !snake.isDead)
+	{
+		const char* message = "Paused - press P to resume";
+		int fontSize = 40;
+		int textWidth = MeasureText(message, fontSize);
+		DrawText(message, WINDOW_SIZE_X / 2 - textWidth / 2, WINDOW_SIZE_Y / 2 - fontSize / 2, fontSize, WHITE);
+	}
+
 	if (snake.isDead)
 	{
 		const char* message = "Game Over - press R to restart";
@@ -156,6 +133,54 @@ void Update()
 		int textWidth = MeasureText(message, fontSize);
 		DrawText(message, WINDOW_SIZE_X / 2 - textWidth / 2, WINDOW_SIZE_Y / 2 - fontSize / 2, fontSize, WHITE);
 	}
+}
+
+void Update()
+{
+	if (IsKeyPressed(KEY_P))
+		isPaused = !isPaused;
+
+	if (!isPaused)
+		frameCounter++;
+
+	if (snake.isDead)
+	{
+		if (IsKeyPressed(KEY_R))
+		{
+			ResetGame();
+			return;
+		}
+	}
+	if (isPaused) return;
+	
+	
+	snake.Update();
+
+	if(frameCounter % moveSpeed == 0)
+	{
+		if (autoplayTickRemaining > 0)
+		{
+			snake.OverrideDirection();
+			autoplayTickRemaining--;
+		}
+		snake.Tick(food.position);
+
+		if (snake.ateFood)
+		{
+			score++;
+			SpawnFood();
+			if(score % FREQUENCY_OF_AUTOPLAY == 0)
+			{
+				autoplayTickRemaining = AUTOPLAY_TICKS;
+			}
+		}
+	}
+
+	if (IsKeyDown(KEY_C))
+	{
+		path.CalculatePath(snake.GetHeadPosition(), food.position);
+	}
+	
 }
 
 
@@ -173,7 +198,7 @@ int main()
 		ClearBackground(BLACK);
 
 		Update();
-
+		Render();
 		EndDrawing();
 	}
 
