@@ -49,6 +49,7 @@ void ResetGame()
 	SpawnFood();
 	score = 0;
 	frameCounter = 0;
+	autoplayTickRemaining = 0;  // don't carry leftover random moves into a new game
 }
 
 void CreateGridLines()
@@ -148,8 +149,8 @@ void Update()
 		if (IsKeyPressed(KEY_R))
 		{
 			ResetGame();
-			return;
 		}
+		return;
 	}
 	if (isPaused) return;
 	

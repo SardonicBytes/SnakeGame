@@ -71,6 +71,9 @@ void Snake::Update()
 
 void Snake::Tick(Vector2 foodPosition)
 {
+	if (isDead)
+		return;
+
 	headVelocity = nextVelocity;
 	ateFood = false;
 
