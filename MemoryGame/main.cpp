@@ -24,11 +24,10 @@ int frameCounter = 0;
 bool isPaused = false;
 int moveSpeed = 10;
 
-std::vector<Tile> tiles;
 std::vector<Line> lines;
 Tile* startTile = nullptr;
 Snake snake = Snake();
-Segment food = Segment{ Vector2{0,0}, SQUARE_SIZE_X / 3, RED };
+Segment food = Segment{ Vector2{0,0}, SQUARE_SIZE_X / 3, YELLOW };
 int score = 0;
 
 Path path;
@@ -45,6 +44,7 @@ void SpawnFood()
 
 void ResetGame()
 {
+	path.Start();  // new difficult terrain every game
 	snake.Reset(RandomCell(3));  // at least 3 cells from the walls so there's time to react
 	SpawnFood();
 	score = 0;
@@ -69,26 +69,9 @@ void CreateGridLines()
 	}
 }
 
-void CreateGridTiles()
-{
-	tiles.reserve(GRID_SIZE_X * GRID_SIZE_Y);
-	for (int c = 0; c < GRID_SIZE_Y; c++)
-	{
-		for (int r = 0; r < GRID_SIZE_X; r++)
-		{
-			Color color = DARKGRAY;
-			// Rectangles are positioned by their top-left corner, so step back half a cell from the centre
-			Vector2 center = IndexToScreenPos(Vector2{ (float)r,(float)c });
-			Rectangle rect = Rectangle{ center.x - SQUARE_SIZE_X / 2, center.y - SQUARE_SIZE_Y / 2, SQUARE_SIZE_X, SQUARE_SIZE_Y };
-			tiles.push_back(Tile(rect, color, Vector2{ (float)r,(float)c }));
-		}
-	}
-}
-
 void Initialization()
 {
 
-	CreateGridTiles();
 	CreateGridLines();
 	ResetGame();
 }
@@ -96,10 +79,9 @@ void Initialization()
 void Render()
 {
 
-	for (int i = 0; i < tiles.size(); i++)
-	{
-		tiles[i].Render();
-	}
+	for (int i = 0; i < path.grid.size(); i++)
+		for (int j = 0; j < path.grid[i].size(); j++)
+			path.grid[i][j].DrawTerrain();
 	for (int i = 0; i < lines.size(); i++)
 	{
 		lines[i].Render();
@@ -179,9 +161,9 @@ void Update()
 
 	if (IsKeyDown(KEY_C))
 	{
-		path.CalculatePath(snake.GetHeadPosition(), food.position);
+		path.CalculatePath(snake.GetHeadPosition(), food.position, snake.segments);
 	}
-	
+
 }
 
 
