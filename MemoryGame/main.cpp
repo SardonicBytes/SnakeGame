@@ -13,16 +13,17 @@
 #include <random>
 
 
-constexpr int AUTOPLAY_TICKS = 1000;
-constexpr int FREQUENCY_OF_AUTOPLAY = 2;
+constexpr int AUTOPLAY_TICKS = 60;
+constexpr int FREQUENCY_OF_AUTOPLAY = 10;
 int autoplayTickRemaining = 0;
+bool autoplayPathFound = false;  // whether the last autoplay tick followed an A* path (or went random)
 
 constexpr int WINDOW_SIZE_X = 800;
 constexpr int WINDOW_SIZE_Y = 800;
 
 int frameCounter = 0;
 bool isPaused = false;
-int moveSpeed = 3;
+int moveSpeed = 10;
 
 std::vector<Line> lines;
 Tile* startTile = nullptr;
@@ -40,14 +41,20 @@ void SpawnFood()
 	{
 		food.position = RandomCell();
 	} while (snake.Occupies(food.position));
+
+	// the special fruit is the one that starts autoplay when eaten
+	if ((score + 1) % FREQUENCY_OF_AUTOPLAY == 0)
+		food.color = Color{ 0, 255, 255, 255 }; // cyan
+	else
+		food.color = YELLOW;
 }
 
 void ResetGame()
 {
 	path.Start();  // new difficult terrain every game
 	snake.Reset(RandomCell(3));  // at least 3 cells from the walls so there's time to react
+	score = 0;  // before SpawnFood, which picks the fruit's color from the score
 	SpawnFood();
-	score = 0;
 	frameCounter = 0;
 	autoplayTickRemaining = 0;  // don't carry leftover random moves into a new game
 }
@@ -102,6 +109,35 @@ void Render()
 
 	DrawText(TextFormat("Score: %i", score), (int)BORDER_X, 0, 20, WHITE);
 
+	// Path mode along the bottom: label, then the mode, then the time left in autoplay
+	const char* pathModeLabel = "Pathmode: ";
+	const char* pathMode = "MANUAL ";
+	Color pathModeColor = GREEN;
+	if (autoplayTickRemaining > 0 && autoplayPathFound)
+	{
+		pathMode = "A-STAR ";
+		pathModeColor = Color{ 0, 255, 255, 255 }; // cyan
+	}
+	else if (autoplayTickRemaining > 0)
+	{
+		pathMode = "RANDOM ";
+		pathModeColor = RED;
+	}
+
+	// ticks left * frames per tick / 60 frames per second
+	float autoplaySecondsLeft = autoplayTickRemaining * moveSpeed / 60.0f;
+
+	int bottomTextSize = 20;
+	int bottomTextX = (int)BORDER_X;
+	int bottomTextY = WINDOW_SIZE_Y - bottomTextSize;
+	DrawText(pathModeLabel, bottomTextX, bottomTextY, bottomTextSize, WHITE);
+	bottomTextX += MeasureText(pathModeLabel, bottomTextSize);
+	DrawText(pathMode, bottomTextX, bottomTextY, bottomTextSize, pathModeColor);
+	bottomTextX += MeasureText(pathMode, bottomTextSize);
+	// hide the time when it would show as 0.0
+	if (autoplaySecondsLeft >= 0.05f)
+		DrawText(TextFormat("%.1f", autoplaySecondsLeft), bottomTextX, bottomTextY, bottomTextSize, WHITE);
+
 	if (isPaused && !snake.isDead)
 	{
 		const char* message = "Paused - press P to resume";
@@ -147,7 +183,9 @@ void Update()
 			// follow the A* path to the food, or go a random direction if there isn't one
 			path.CalculatePath(snake.GetHeadPosition(), food.position, snake.segments);
 
-			if (path.path.size() >= 2) snake.OverrideDirection(path.GetDirectionToNextWaypoint());
+			autoplayPathFound = path.path.size() >= 2;
+
+			if (autoplayPathFound) snake.OverrideDirection(path.GetDirectionToNextWaypoint());
 			else snake.OverrideDirection();
 
 			autoplayTickRemaining--;
