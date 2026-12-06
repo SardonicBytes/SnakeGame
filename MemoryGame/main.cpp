@@ -13,7 +13,7 @@
 #include <random>
 
 
-constexpr int AUTOPLAY_TICKS = 10;
+constexpr int AUTOPLAY_TICKS = 1000;
 constexpr int FREQUENCY_OF_AUTOPLAY = 2;
 int autoplayTickRemaining = 0;
 
@@ -22,7 +22,7 @@ constexpr int WINDOW_SIZE_Y = 800;
 
 int frameCounter = 0;
 bool isPaused = false;
-int moveSpeed = 10;
+int moveSpeed = 3;
 
 std::vector<Line> lines;
 Tile* startTile = nullptr;
@@ -82,6 +82,7 @@ void Render()
 	for (int i = 0; i < path.grid.size(); i++)
 		for (int j = 0; j < path.grid[i].size(); j++)
 			path.grid[i][j].DrawTerrain();
+
 	for (int i = 0; i < lines.size(); i++)
 	{
 		lines[i].Render();
@@ -143,7 +144,12 @@ void Update()
 	{
 		if (autoplayTickRemaining > 0)
 		{
-			snake.OverrideDirection();
+			// follow the A* path to the food, or go a random direction if there isn't one
+			path.CalculatePath(snake.GetHeadPosition(), food.position, snake.segments);
+
+			if (path.path.size() >= 2) snake.OverrideDirection(path.GetDirectionToNextWaypoint());
+			else snake.OverrideDirection();
+
 			autoplayTickRemaining--;
 		}
 		snake.Tick(food.position);
