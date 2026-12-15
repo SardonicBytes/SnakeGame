@@ -36,4 +36,5 @@ Open `MemoryGame.sln` and build. The solution and project still use the name Mem
 - `Grid.h` - grid size and cell-to-screen conversion
 - `Tile` - background grid cells
 - `Line` - grid lines
+- `Map` - the grid of nodes and its difficult terrain
 - `Path` - path calculation and drawing from head to food

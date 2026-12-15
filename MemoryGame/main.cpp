@@ -1,13 +1,14 @@
 #include <raylib.h>
 #include <raymath.h>
 
-//#include "DuckTools.h"
+#include <array>
 #include <vector>
 #include "Tile.h"
 #include "Grid.h"
 #include "Segment.h"
 #include "Snake.h"
 #include "Line.h"
+#include "Map.h"
 #include "Path.h"
 #include <algorithm>
 #include <random>
@@ -31,6 +32,7 @@ Snake snake = Snake();
 Segment food = Segment{ Vector2{0,0}, SQUARE_SIZE_X / 3, YELLOW };
 int score = 0;
 
+Map map;
 Path path;
 
 
@@ -51,12 +53,38 @@ void SpawnFood()
 
 void ResetGame()
 {
-	path.Start();  // new difficult terrain every game
+	map.Generate();  // new difficult terrain every game
 	snake.Reset(RandomCell(3));  // at least 3 cells from the walls so there's time to react
 	score = 0;  // before SpawnFood, which picks the fruit's color from the score
 	SpawnFood();
 	frameCounter = 0;
 	autoplayTickRemaining = 0;  // don't carry leftover random moves into a new game
+}
+
+enum UpOrDown {UP, DOWN};
+int gameSize = 1;
+std::array<Vector2,3> sizes = 
+{
+	Vector2{10,10},
+	Vector2{13,13},
+	Vector2{16,16}
+};
+
+void ResizeGame( UpOrDown upOrDown )
+{
+	switch (upOrDown)
+	{
+	case UP:
+		gameSize = (gameSize + 1 < (int)sizes.size()) ? gameSize + 1 : (int)sizes.size() - 1;
+
+		ResetGame();
+		break;
+	case DOWN:
+		gameSize = (gameSize - 1 >= 0) ? gameSize - 1 : 0;
+
+		ResetGame();
+		break;
+	}
 }
 
 void CreateGridLines()
@@ -86,9 +114,9 @@ void Initialization()
 void Render()
 {
 
-	for (int i = 0; i < path.grid.size(); i++)
-		for (int j = 0; j < path.grid[i].size(); j++)
-			path.grid[i][j].DrawTerrain();
+	for (int i = 0; i < map.grid.size(); i++)
+		for (int j = 0; j < map.grid[i].size(); j++)
+			map.grid[i][j].DrawTerrain();
 
 	for (int i = 0; i < lines.size(); i++)
 	{
@@ -174,6 +202,14 @@ void Update()
 	if (isPaused) return;
 	
 	
+	if(IsKeyPressed(KEY_KP_ADD))
+	{
+
+	}
+	else if (IsKeyPressed(KEY_KP_SUBTRACT))
+	{
+
+	}
 	snake.Update();
 
 	if(frameCounter % moveSpeed == 0)
@@ -181,7 +217,7 @@ void Update()
 		if (autoplayTickRemaining > 0)
 		{
 			// follow the A* path to the food, or go a random direction if there isn't one
-			path.CalculatePath(snake.GetHeadPosition(), food.position, snake.segments);
+			path.CalculatePath(map, snake.GetHeadPosition(), food.position, snake.segments);
 
 			autoplayPathFound = path.path.size() >= 2;
 
@@ -205,7 +241,7 @@ void Update()
 
 	if (IsKeyDown(KEY_C))
 	{
-		path.CalculatePath(snake.GetHeadPosition(), food.position, snake.segments);
+		path.CalculatePath(map, snake.GetHeadPosition(), food.position, snake.segments);
 	}
 
 }

@@ -132,6 +132,7 @@
     <ClCompile Include="Segment.cpp" />
     <ClCompile Include="Snake.cpp" />
     <ClCompile Include="Line.cpp" />
+    <ClCompile Include="Map.cpp" />
     <ClCompile Include="Path.cpp" />
     <ClCompile Include="Node.cpp" />
   </ItemGroup>
@@ -144,6 +145,7 @@
     <ClInclude Include="Segment.h" />
     <ClInclude Include="Snake.h" />
     <ClInclude Include="Line.h" />
+    <ClInclude Include="Map.h" />
     <ClInclude Include="Path.h" />
     <ClInclude Include="Node.h" />
   </ItemGroup>

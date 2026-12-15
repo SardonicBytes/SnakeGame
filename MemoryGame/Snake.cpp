@@ -48,9 +48,7 @@ void Snake::OverrideDirection(Vector2 newDirection)
 
 void Snake::Update()
 {
-	// Velocity is in cells, so one step = 1.
-	// Checked against headVelocity (the direction actually moved last tick),
-	// so two quick presses between ticks can't turn the snake back into itself.
+	// Velocity is in cells, so one step = 1
 	if(IsKeyPressed(KEY_W) && headVelocity.y == 0)
 	{
 		nextVelocity = Vector2 {0,-1};

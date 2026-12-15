@@ -8,28 +8,6 @@
 #include <climits>
 #include <functional>
 
-Vector2 GetOffset(Vector2 origin, Vector2 goal)
-{
-	return Vector2{goal.x - origin.x,goal.y - origin.y};
-}
-
-std::vector<Vector2> Path::GetNeighbors(Vector2 source)
-{
-	std::vector<Vector2> neighbors;
-	Vector2 neighborPos;
-	for(int x = -1; x < 2; x++)
-	{
-		for(int y = -1; y < 2; y++)
-		{
-			if( x == 0 && y == 0) continue;
-			neighborPos = Vector2{ source.x + x,source.y + y };
-			if(!IsInBounds(neighborPos)) continue;
-			neighbors.push_back(neighborPos);
-		}
-	}
-	return neighbors;
-}
-
 Vector2 IntNormalize(Vector2 v)
 {
 	auto vector = Vector2
@@ -54,22 +32,22 @@ const Vector2 Path::GetDirectionToNextWaypoint()
 	return direction;
 }
 
-void Path::CalculatePath(Vector2 headPosition, Vector2 foodPosition, std::vector<Segment>& segments)
+void Path::CalculatePath(Map& map, Vector2 headPosition, Vector2 foodPosition, std::vector<Segment>& segments)
 {
 	path.clear();
 
 	// the snake's head and tail are walls, treated as fixed points for this search
-	for (int row = 0; row < grid.size(); row++)
-		for (int col = 0; col < grid[row].size(); col++)
-			grid[row][col].blocked = false;
+	for (int row = 0; row < map.grid.size(); row++)
+		for (int col = 0; col < map.grid[row].size(); col++)
+			map.grid[row][col].blocked = false;
 
 	for (int i = 0; i < segments.size(); i++)
-		grid[(int)segments[i].position.y][(int)segments[i].position.x].blocked = true;
+		map.grid[(int)segments[i].position.y][(int)segments[i].position.x].blocked = true;
 
-	Node* start = &grid[(int)headPosition.y][(int)headPosition.x];
-	Node* end = &grid[(int)foodPosition.y][(int)foodPosition.x];
+	Node* start = &map.grid[(int)headPosition.y][(int)headPosition.x];
+	Node* end = &map.grid[(int)foodPosition.y][(int)foodPosition.x];
 
-	AStar(start, end);
+	AStar(map, start, end);
 
 	// no path found, so don't show one
 	if (aStarTracedPath.empty())
@@ -81,84 +59,22 @@ void Path::CalculatePath(Vector2 headPosition, Vector2 foodPosition, std::vector
 		path.push_back(Vector2{ (float)node->col, (float)node->row });
 }
 
-
-Node* FindAnUnblockedNode(std::vector<std::vector<Node>>& grid)
+void Path::ResetVisited(Map& map)
 {
-	int ranRow, randCol;
-
-	do
-	{
-		ranRow = GetRandomValue(0, grid.size() - 1);
-		randCol = GetRandomValue(0, grid[0].size() - 1);
-	} while (grid[ranRow][randCol].blocked || grid[ranRow][randCol].startEnd);
-
-	return &grid[ranRow][randCol];
+	for (int row = 0; row < map.grid.size(); row++)
+		for (int col = 0; col < map.grid[row].size(); col++)
+			map.grid[row][col].visited = false;
 }
 
-
-void Path::Start()
+void Path::AStar(Map& map, Node* start, Node* end)
 {
-	grid.clear(); // throw away the old map
-
-	// populate the grid
-	for (int row = 0; row < GRID_SIZE_Y; row++)
-	{
-		std::vector<Node> rowNodes;
-		float y = BORDER_Y + SQUARE_SIZE_Y * row;
-		for (int col = 0; col < GRID_SIZE_X; col++)
-		{
-			float x = BORDER_X + SQUARE_SIZE_X * col;
-			Node node = Node(row, col, { x, y }, SQUARE_SIZE_X);
-			rowNodes.push_back(node);
-		}
-		grid.push_back(rowNodes);
-	}
-
-
-	for (int i = 0; i < 6; i++)
-		PlaceDifficultTerrain();
-}
-
-void Path::PlaceDifficultTerrain()
-{
-	Node* center = FindAnUnblockedNode(grid);
-	int radius = GetRandomValue(1, 5);
-
-	for (int row = 0; row < grid.size(); row++)
-	{
-		for (int col = 0; col < grid[row].size(); col++)
-		{
-			// squares away from the center, moving only to adjacent nodes (no diagonals)
-			int distance = abs(row - center->row) + abs(col - center->col);
-
-			if (distance > radius)
-				continue;
-
-			float difficulty = radius - 0.5f * distance; // the peak equals the radius
-
-			// where areas overlap keep the hardest one, and never go below the default of 1
-			if (difficulty > grid[row][col].difficulty)
-				grid[row][col].difficulty = difficulty;
-		}
-	}
-}
-
-void Path::ResetVisited()
-{
-	for (int row = 0; row < grid.size(); row++)
-		for (int col = 0; col < grid[row].size(); col++)
-			grid[row][col].visited = false;
-}
-
-void Path::AStar(Node* start, Node* end)
-{
-	ResetVisited();
+	ResetVisited(map);
 	aStarTracedPath.clear();
 
 	// step is the shortest known distance from start, so every node begins at "infinity"
-	for (int row = 0; row < grid.size(); row++)
-		for (int col = 0; col < grid[row].size(); col++)
-			grid[row][col].step = FLT_MAX;
+	for (int row = 0; row < map.grid.size(); row++)
+		for (int col = 0; col < map.grid[row].size(); col++)
+			map.grid[row][col].step = FLT_MAX;
 
 	// (distance, node) pairs, greater makes the smallest distance come out first
 	typedef std::pair<float, Node*> QueueEntry;
@@ -190,8 +106,7 @@ void Path::AStar(Node* start, Node* end)
 			return;
 		}
 
-
-		for (Node* neighbor : GetNeighbors(current))
+		for (Node* neighbor : GetNeighbors(map, current))
 		{
 			if (neighbor->visited || neighbor->blocked)
 				continue;
@@ -211,7 +126,7 @@ void Path::AStar(Node* start, Node* end)
 	std::cout << "No path found.\n";
 }
 
-std::vector<Node*> Path::GetNeighbors(Node* node)
+std::vector<Node*> Path::GetNeighbors(Map& map, Node* node)
 {
 	std::vector<Node*> neightbors;
 
@@ -224,16 +139,16 @@ std::vector<Node*> Path::GetNeighbors(Node* node)
 		};
 
 	if (isWithinGrid(node->row - 1, node->col))
-		neightbors.push_back(&grid[node->row - 1][node->col]);
+		neightbors.push_back(&map.grid[node->row - 1][node->col]);
 
 	if (isWithinGrid(node->row + 1, node->col))
-		neightbors.push_back(&grid[node->row + 1][node->col]);
+		neightbors.push_back(&map.grid[node->row + 1][node->col]);
 
 	if (isWithinGrid(node->row, node->col - 1))
-		neightbors.push_back(&grid[node->row][node->col - 1]);
+		neightbors.push_back(&map.grid[node->row][node->col - 1]);
 
 	if (isWithinGrid(node->row, node->col + 1))
-		neightbors.push_back(&grid[node->row][node->col + 1]);
+		neightbors.push_back(&map.grid[node->row][node->col + 1]);
 
 	return neightbors;
 }
