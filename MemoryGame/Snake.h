@@ -16,9 +16,9 @@ public:
 
 	void Reset(Vector2 startPosition);
 	void Update();
-	void Tick(Vector2 foodPosition);
+	void Tick(const Map& map, Vector2 foodPosition);
 	bool Occupies(Vector2 cell);
-	void Render();
+	void Render(const Map& map);
 	void OverrideDirection(Vector2 newDirection = Vector2{-99,-99});
 
 	const Vector2& GetHeadPosition()

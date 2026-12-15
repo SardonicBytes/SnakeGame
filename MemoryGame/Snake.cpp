@@ -3,13 +3,13 @@
 
 Snake::Snake()
 {
-	Reset(Vector2{ GRID_SIZE_X / 2, GRID_SIZE_Y / 2 });
+	Reset(Vector2{ 0,0 });  // ResetGame picks the real starting cell
 }
 
 void Snake::Reset(Vector2 startPosition)
 {
 	segments.clear();
-	segments.push_back(Segment{startPosition,SQUARE_SIZE_X / 2,GREEN});
+	segments.push_back(Segment{startPosition,0.5f,GREEN});
 	segments.push_back(Segment{startPosition});
 	segments.push_back(Segment{startPosition});
 	headVelocity = Vector2{ 0,0 };
@@ -67,7 +67,7 @@ void Snake::Update()
 	}
 }
 
-void Snake::Tick(Vector2 foodPosition)
+void Snake::Tick(const Map& map, Vector2 foodPosition)
 {
 	if (isDead)
 		return;
@@ -81,7 +81,7 @@ void Snake::Tick(Vector2 foodPosition)
 
 	Vector2 newHead = Vector2Add(segments[0].position, headVelocity);
 
-	if (!IsInBounds(newHead))
+	if (!map.IsInBounds(newHead))
 	{
 		isDead = true;
 		return;
@@ -124,11 +124,11 @@ bool Snake::Occupies(Vector2 cell)
 	return false;
 }
 
-void Snake::Render()
+void Snake::Render(const Map& map)
 {
 	// Draw back to front so the head ends up on top
 	for(int i = (int)segments.size() - 1; i >= 0; i--)
 	{
-		segments[i].Render();
+		segments[i].Render(map);
 	}
 }

@@ -29,7 +29,7 @@ int moveSpeed = 10;
 std::vector<Line> lines;
 Tile* startTile = nullptr;
 Snake snake = Snake();
-Segment food = Segment{ Vector2{0,0}, SQUARE_SIZE_X / 3, YELLOW };
+Segment food = Segment{ Vector2{0,0}, 1.0f / 3, YELLOW };
 int score = 0;
 
 Map map;
@@ -41,7 +41,7 @@ void SpawnFood()
 	// Keep picking until we land on a cell the snake isn't on
 	do
 	{
-		food.position = RandomCell();
+		food.position = map.RandomCell();
 	} while (snake.Occupies(food.position));
 
 	// the special fruit is the one that starts autoplay when eaten
@@ -54,11 +54,31 @@ void SpawnFood()
 void ResetGame()
 {
 	map.Generate();  // new difficult terrain every game
-	snake.Reset(RandomCell(3));  // at least 3 cells from the walls so there's time to react
+	path.path.clear();  // the old route doesn't fit the new map
+	snake.Reset(map.RandomCell(3));  // at least 3 cells from the walls so there's time to react
 	score = 0;  // before SpawnFood, which picks the fruit's color from the score
 	SpawnFood();
 	frameCounter = 0;
 	autoplayTickRemaining = 0;  // don't carry leftover random moves into a new game
+}
+
+void CreateGridLines()
+{
+	lines.clear();  // throw away the lines from the old size
+
+	// Vertical lines: map.sizeX + 1 of them, so the outer edges are included
+	for (int i = 0; i <= map.sizeX; i++)
+	{
+		float lineX = BORDER_X + i * map.squareSizeX;
+		lines.push_back(Line(Vector2{ lineX, TOP_LEFT_CORNER.y }, Vector2{ lineX, BOTTOM_LEFT_CORNER.y }, GRID_LINE_COLOR));
+	}
+
+	// Horizontal lines
+	for (int i = 0; i <= map.sizeY; i++)
+	{
+		float lineY = BORDER_Y + i * map.squareSizeY;
+		lines.push_back(Line(Vector2{ TOP_LEFT_CORNER.x, lineY }, Vector2{ TOP_RIGHT_CORNER.x, lineY }, GRID_LINE_COLOR));
+	}
 }
 
 enum UpOrDown {UP, DOWN};
@@ -72,41 +92,29 @@ std::array<Vector2,3> sizes =
 
 void ResizeGame( UpOrDown upOrDown )
 {
+	int oldGameSize = gameSize;
+
 	switch (upOrDown)
 	{
 	case UP:
 		gameSize = (gameSize + 1 < (int)sizes.size()) ? gameSize + 1 : (int)sizes.size() - 1;
-
-		ResetGame();
 		break;
 	case DOWN:
 		gameSize = (gameSize - 1 >= 0) ? gameSize - 1 : 0;
-
-		ResetGame();
 		break;
 	}
-}
 
-void CreateGridLines()
-{
-	// Vertical lines: GRID_SIZE_X + 1 of them, so the outer edges are included
-	for (int i = 0; i <= GRID_SIZE_X; i++)
-	{
-		float lineX = BORDER_X + i * SQUARE_SIZE_X;
-		lines.push_back(Line(Vector2{ lineX, TOP_LEFT_CORNER.y }, Vector2{ lineX, BOTTOM_LEFT_CORNER.y }, GRID_LINE_COLOR));
-	}
+	if (gameSize == oldGameSize)
+		return;  // already at the biggest or smallest size
 
-	// Horizontal lines
-	for (int i = 0; i <= GRID_SIZE_Y; i++)
-	{
-		float lineY = BORDER_Y + i * SQUARE_SIZE_Y;
-		lines.push_back(Line(Vector2{ TOP_LEFT_CORNER.x, lineY }, Vector2{ TOP_RIGHT_CORNER.x, lineY }, GRID_LINE_COLOR));
-	}
+	map.Resize((int)sizes[gameSize].x, (int)sizes[gameSize].y);
+	CreateGridLines();
+	ResetGame();
 }
 
 void Initialization()
 {
-
+	map.Resize((int)sizes[gameSize].x, (int)sizes[gameSize].y);
 	CreateGridLines();
 	ResetGame();
 }
@@ -129,11 +137,11 @@ void Render()
 		//path.CalculatePath(snake.GetHeadPosition(), food.position);
 		//auto direction = path.GetDirectionToNextWaypoint();
 		//snake.OverrideDirection();
-		path.Render();
+		path.Render(map);
 	}
 
-	food.Render();
-	snake.Render();
+	food.Render(map);
+	snake.Render(map);
 
 	DrawText(TextFormat("Score: %i", score), (int)BORDER_X, 0, 20, WHITE);
 
@@ -188,6 +196,15 @@ void Update()
 	if (IsKeyPressed(KEY_P))
 		isPaused = !isPaused;
 
+	if (IsKeyPressed(KEY_KP_ADD))
+	{
+		ResizeGame(UP);
+	}
+	else if (IsKeyPressed(KEY_KP_SUBTRACT))
+	{
+		ResizeGame(DOWN);
+	}
+
 	if (!isPaused)
 		frameCounter++;
 
@@ -202,14 +219,6 @@ void Update()
 	if (isPaused) return;
 	
 	
-	if(IsKeyPressed(KEY_KP_ADD))
-	{
-
-	}
-	else if (IsKeyPressed(KEY_KP_SUBTRACT))
-	{
-
-	}
 	snake.Update();
 
 	if(frameCounter % moveSpeed == 0)
@@ -226,7 +235,7 @@ void Update()
 
 			autoplayTickRemaining--;
 		}
-		snake.Tick(food.position);
+		snake.Tick(map, food.position);
 
 		if (snake.ateFood)
 		{

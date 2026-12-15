@@ -17,6 +17,7 @@ After every second piece of food, the snake briefly takes over and moves in rand
 | W / A / S / D | Move up / left / down / right |
 | P | Pause or resume |
 | R | Restart after a game over |
+| Numpad + / - | Bigger / smaller board (starts a new game) |
 | C (hold) | Show the path from the snake's head to the food |
 
 ## Building
@@ -33,8 +34,8 @@ Open `MemoryGame.sln` and build. The solution and project still use the name Mem
 - `main.cpp` - game loop, scoring, food spawning, and rendering
 - `Snake` - snake movement, growth, and collision
 - `Segment` - one drawn piece of the snake or food
-- `Grid.h` - grid size and cell-to-screen conversion
+- `Grid.h` - fixed board layout: borders, corners and line color
 - `Tile` - background grid cells
 - `Line` - grid lines
-- `Map` - the grid of nodes and its difficult terrain
+- `Map` - grid size, cell-to-screen conversion, the grid of nodes and its difficult terrain
 - `Path` - path calculation and drawing from head to food

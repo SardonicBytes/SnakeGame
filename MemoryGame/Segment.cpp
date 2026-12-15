@@ -1,6 +1,6 @@
 #include "Segment.h"
 
-void Segment::Render()
+void Segment::Render(const Map& map)
 {
-	DrawCircleV(IndexToScreenPos(position), size, color);
+	DrawCircleV(map.IndexToScreenPos(position), size * map.squareSizeX, color);
 }

@@ -1,5 +1,4 @@
 #include "Path.h"
-#include "Grid.h"
 #include <vector>
 #include "raymath.h"
 #include <queue>
@@ -134,8 +133,8 @@ std::vector<Node*> Path::GetNeighbors(Map& map, Node* node)
 		{
 			return row >= 0 &&
 				col >= 0 &&
-				row < GRID_SIZE_Y &&
-				col < GRID_SIZE_X;
+				row < map.sizeY &&
+				col < map.sizeX;
 		};
 
 	if (isWithinGrid(node->row - 1, node->col))
@@ -153,12 +152,12 @@ std::vector<Node*> Path::GetNeighbors(Map& map, Node* node)
 	return neightbors;
 }
 
-void Path::Render()
+void Path::Render(const Map& map)
 {
 	// Draw a line between each pair of neighbouring waypoints
 	for (int i = 0; i < (int)path.size()-1; i++)
 	{
-		DrawLineEx(IndexToScreenPos(path[i]), IndexToScreenPos(path[i + 1]), 15, BLUE);
-		DrawCircleV(IndexToScreenPos(path[i]),15,BLUE);
+		DrawLineEx(map.IndexToScreenPos(path[i]), map.IndexToScreenPos(path[i + 1]), 15, BLUE);
+		DrawCircleV(map.IndexToScreenPos(path[i]),15,BLUE);
 	}
 }
