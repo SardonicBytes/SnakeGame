@@ -231,7 +231,7 @@ void Update()
 			autoplayPathFound = path.path.size() >= 2;
 
 			if (autoplayPathFound) snake.OverrideDirection(path.GetDirectionToNextWaypoint());
-			else snake.OverrideDirection();
+			else snake.OverrideDirection(); // random if not specified
 
 			autoplayTickRemaining--;
 		}
